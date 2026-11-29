@@ -3,7 +3,7 @@
 // ESC-символ, с которого начинается любая ANSI-команда (код 27)
 const ESC = String.fromCharCode(27);
 
-//
+// Ширина окна консоли
 const width = process.stdout.columns || 100;
 
 // Шаблон ANSI-команды: ESC + [ + параметры (цифры и ; ) + буква-команда.
