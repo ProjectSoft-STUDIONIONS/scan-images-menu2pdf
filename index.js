@@ -46,16 +46,18 @@ const ttl = process.title,
 	{ PDFDocument } =  require('pdf-lib'),
 	Jimp = require('jimp'),
 	dialogs =  require('./modules/dialogs/dialogs.js'),
+	halfWindow = Math.max(10, Math.floor((process.stdout.columns || 100) / 2)),
 	utils = require('./modules/utils'),
 	{
-		stripAnsi,
-		visibleLength,
-		centerText,
-		decorationText,
+		alignToCenter,
 		cursor,
+		centerText,
 		clearLine,
 		clearScreen,
-		alignToCenter
+		decorationText,
+		stripAnsi,
+		truncatePath,
+		visibleLength,
 	} = require('./modules/utils'),
 	config = require('./package.json'),
 	fileMenu = 'menu.json',
@@ -560,32 +562,32 @@ const pad = 10,
 						// Школа
 						{
 							key:   decorationText(`${lang.produser}:`, 'brightYellow'),
-							value: decorationText(produser, 'brightCyan')
+							value: decorationText(truncatePath(produser, halfWindow - 1), 'brightCyan')
 						},
 						// Комбинат
 						{
 							key:   decorationText(`${lang.author}:`, 'brightYellow'),
-							value: decorationText(author, 'brightCyan')
+							value: decorationText(truncatePath(author, halfWindow - 1), 'brightCyan')
 						},
 						// Количество рабочих дней
 						{
 							key:   decorationText(`${lang.workdays}:`, 'brightYellow'),
-							value: decorationText(getWorkDays(jsonPars[typeMenu].workdays) + "", 'brightCyan')
+							value: decorationText(truncatePath(getWorkDays(jsonPars[typeMenu].workdays) + "", halfWindow - 1), 'brightCyan')
 						},
 						// Меню
 						{
 							key:   decorationText(`${lang.selected_menu_type}:`, 'brightYellow'),
-							value: decorationText(jsonPars[typeMenu]["name"], 'brightCyan')
+							value: decorationText(truncatePath(jsonPars[typeMenu]["name"], halfWindow - 1), 'brightCyan')
 						},
 						// Дата
 						{
 							key:   decorationText(`${lang.selected_date}:`, 'brightYellow'),
-							value: decorationText(date.toLocaleDateString(), 'brightCyan')
+							value: decorationText(truncatePath(date.toLocaleDateString(), halfWindow - 1), 'brightCyan')
 						},
 						// Директория
 						{
 							key:   decorationText(`${lang.selected_directory}:`, 'brightYellow'),
-							value: decorationText(dir, 'brightCyan')
+							value: decorationText(truncatePath(dir, halfWindow - 1), 'brightCyan')
 						}
 					]));
 					console.log("");

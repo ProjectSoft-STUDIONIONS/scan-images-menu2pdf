@@ -110,6 +110,30 @@ const decorationText = (text, color) => {
 	return text;
 }
 
+const truncatePath = (p, max = 60) => {
+	if (p.length <= max) return p;
+	const sep = p.includes('\\') ? '\\' : '/';
+	const ell = sep + '...' + sep;               // "\...\"
+	const tail = p.split(sep).pop();             // имя последней папки
+	const minHead = /^[A-Za-z]:[\\/]/.test(p) ? 4 : 1; // хотя бы "C:\" + 1 символ
+	// сколько места остаётся на начало пути, если хвост берём целиком
+	let keepHead = max - ell.length - tail.length;
+	if (keepHead < minHead) {
+		// последняя папка целиком не влезает — режем её с конца,
+		// но начало строки сохраняем
+		const keepTail = max - ell.length - minHead;
+		if (keepTail <= 0) return p.slice(0, max); // совсем нет места — грубое обрезание
+		return p.slice(0, minHead).replace(/[\\/]+$/, '') + ell + tail.slice(0, keepTail);
+	}
+	let head = p.slice(0, keepHead);
+	// сдвигаем границу head к ближайшему разделителю,
+	// чтобы не рвать имя папки посередине
+	const cut = head.lastIndexOf(sep);
+	if (cut >= minHead) head = head.slice(0, cut);
+	else head = head.replace(/[\\/]+$/, '');
+	return head + ell + tail;
+}
+
 module.exports = {
 	stripAnsi: stripAnsi,
 	visibleLength: visibleLength,
@@ -118,5 +142,6 @@ module.exports = {
 	cursor: cursor,
 	clearLine: clearLine,
 	clearScreen: clearScreen,
-	alignToCenter: alignToCenter
+	alignToCenter: alignToCenter,
+	truncatePath: truncatePath
 };
