@@ -13,17 +13,18 @@ function DeleteException(value) {
 	};
 }
 
-var date,
-	jsonPars,
-	json,
-	startTime, 
-	endTime,
-	jsonType = [],
-	dir = '',
-	typeMenu = false,
-	mapsFiles,
-	produser = "",
-	author = "";
+var date        = 0,
+	jsonPars    = null,
+	json        = null,
+	startTime   = 0, 
+	endTime     = 0,
+	jsonType    = [],
+	dir         = '',
+	typeMenu    = false,
+	mapsFiles   = [],
+	produser    = '',
+	author      = '',
+	timeRun     = "0.00s";
 
 require('events').EventEmitter.defaultMaxListeners = 15;
 
@@ -68,12 +69,15 @@ const ttl = process.title,
 	wLandscape = 1754,
 	rotate = 90,
 	scale = .5,
+	// Символы прогрессбара
+	barCompleteChar   = '■', // Индикатор завершения
+	barIncompleteChar = '—', // Индикатор незавершенности
 	// 1.2.3
 	version_app = config.version.slice(0, 5);
 // console.log(process.stdout.columns);
-let barPdf,
-	sizeW = wPortrait,
-	sizeH = wLandscape,
+let barPdf = null,
+	sizeW  = wPortrait,
+	sizeH  = wLandscape,
 	locale = (Intl.DateTimeFormat().resolvedOptions().locale.match(/^(\w+)/) || ['ru'])[0],
 	/**
 	 * Дефолтный язык
@@ -118,6 +122,7 @@ process.title = ((process.title != config.description) ? config.description : pr
 
 // pad - Формирование имени файла изображения длиною в 4 символа
 // По умолчанию = 4
+// Делаем 10 и не трогаем
 const pad = 10,
 	// Кто запустил приложение
 	// Параметр обязателен только при запуске programm.exe
@@ -125,30 +130,29 @@ const pad = 10,
 	runing = argv["runing"] ? !!argv["runing"].toLowerCase() : false,
 	// Длина прогресс бара в символах
 	barWidth = Math.max(10, Math.floor((process.stdout.columns || 145) / 2)) - 3,
-	timeRun = "0.00s",
 	lang = Object.fromEntries(Object.entries(Object.assign(langOld, langLoad)).sort()),
 	// Опции для создания прогресс бара
 	optionsBar = {
-		barsize: barWidth,  
-		autopadding: true, // Символы заполнения к отформатированному времени и процентам, чтобы обеспечить фиксированную ширину
-		autopaddingChar: '0000000000', // Последовательность символов, используемая для автозаполнения
-		format: (decorationText(`  {bar} `, 'brightCyan') + decorationText(`{percentage}% | {value}/{total} | {timeRun} | {eta}s`, 'brightGreen')), // Шаблон прогресс бара
-		barCompleteChar: '■',//'█', // Символ для использования в качестве индикатора завершения
-		barIncompleteChar: '—',//"░", // Символ для использования в качестве индикатора незавершенности
-		hideCursor: true, // Скрыть курсор
-		emptyOnZero: true, // Отображать прогресс бара с итоговым значением, равным нулю (0), как пустые, а не полные
-		forceRedraw: true // Запускать перерисовку в каждом кадре, даже если прогресс остается прежним
+		autopadding:         true, // Символы заполнения к отформатированному времени и процентам, чтобы обеспечить фиксированную ширину
+		autopaddingChar:     '0000000000', // Последовательность символов, используемая для автозаполнения
+		format:              (decorationText(`  {bar} `, 'brightCyan') + decorationText(`{percentage}% | {value}/{total} | {timeRun} | {eta}s`, 'brightGreen')), // Шаблон прогресс бара
+		barCompleteChar:     barCompleteChar,
+		barIncompleteChar:   barIncompleteChar,
+		barsize:             barWidth,  
+		hideCursor:          true, // Скрыть курсор
+		emptyOnZero:         true, // Отображать прогресс бара с итоговым значением, равным нулю (0), как пустые, а не полные
+		forceRedraw:         true, // Запускать перерисовку в каждом кадре, даже если прогресс остается прежним
 	},
 	optionsBarClose = {
-		barsize: barWidth,
-		autopadding: true, // Символы заполнения к отформатированному времени и процентам, чтобы обеспечить фиксированную ширину
-		autopaddingChar: '000', // Последовательность символов, используемая для автозаполнения
-		format: (decorationText(`  {bar}  `, 'brightRed') + decorationText(`{percentage}% | {eta}s/{total}s`, 'brightGreen')), // Шаблон прогресс бара
-		barCompleteChar: '■',//'█', // Символ для использования в качестве индикатора завершения
-		barIncompleteChar: '—',//"░", // Символ для использования в качестве индикатора незавершенности
-		hideCursor: true, // Скрыть курсор
-		emptyOnZero: true, // Отображать прогресс бара с итоговым значением, равным нулю (0), как пустые, а не полные
-		forceRedraw: true // Запускать перерисовку в каждом кадре, даже если прогресс остается прежним
+		autopadding:         true, // Символы заполнения к отформатированному времени и процентам, чтобы обеспечить фиксированную ширину
+		autopaddingChar:     '0000000000', // Последовательность символов, используемая для автозаполнения
+		format:              (decorationText(`  {bar}  `, 'brightRed') + decorationText(`{percentage}% | {eta}s/{total}s`, 'brightGreen')), // Шаблон прогресс бара
+		barCompleteChar:     barCompleteChar,
+		barIncompleteChar:   barIncompleteChar,
+		barsize:             barWidth,
+		hideCursor:          true, // Скрыть курсор
+		emptyOnZero:         true, // Отображать прогресс бара с итоговым значением, равным нулю (0), как пустые, а не полные
+		forceRedraw:         true, // Запускать перерисовку в каждом кадре, даже если прогресс остается прежним
 	},
 	// Основная пауза закрытия 20 сек.
 	pauseDelay = 20000,
@@ -327,8 +331,8 @@ const pad = 10,
 					barPdf = new cliProgress.Bar(optionsBar, cliProgress.Presets.shades_classic);
 					barPdf.start(progressPdfTotal, progressPDfIndex);
 					barPdf.update(progressPDfIndex, {
-						timeRun: timeRun,
-						eta: 0
+						timeRun: "0.00s",
+						eta: "0.00"
 					});
 					// Бежим по файлам
 					for(let file of files){
@@ -532,14 +536,12 @@ const pad = 10,
 					// Преобразуем строку "1703289600", например, в число,
 					// обязательно умножив на 1000 (миллисекунды), 
 					// и применяем его в конструкторе даты
-					let intDate = parseInt(data.data) * 1000;
-						date = new Date(intDate);
+					date = new Date(parseInt(data.data) * 1000);
 					let day = date.getDay();
 					// Перепроверить!!!
 					// С количеством учебных дней
 					// От 1 до 7 т. е. неделя полностью
 					// 0 - воскресенье и он по-любому выходной
-					//console.log(tm, 'in', day);
 					if(day > tm){
 						day = 7 - tm;
 					}else if(day == 0){
@@ -547,49 +549,63 @@ const pad = 10,
 					} else {
 						day = 0;
 					}
-					//console.log(tm, 'new', day);
-					//console.log(tm, 'new', day);
-					//console.log(tm, 'new', day);
 					// Очищение консоли
+					// Очистка строки
 					clearLine();
+					// Подняться на одну строку
 					process.stdout.moveCursor(0, -1);
+					// Очистка строки
 					clearLine();
+					// Подняться на одну строку
 					process.stdout.moveCursor(0, -1);
+					// Очистка строки
 					clearLine();
-					console.log(centerText(decorationText(`${lang.information}`, 'brightYellow')));
+					// Информация
+					console.log(
+						// Выравнивание строки по центру
+						centerText(decorationText(`${lang.information}`, 'brightYellow'))
+					);
 					console.log("");
-					console.log(alignToCenter([
-						// Школа
-						{
-							key:   decorationText(`${lang.produser}:`, 'brightYellow'),
-							value: decorationText(truncatePath(produser, halfWindow - 1), 'brightCyan')
-						},
-						// Комбинат
-						{
-							key:   decorationText(`${lang.author}:`, 'brightYellow'),
-							value: decorationText(truncatePath(author, halfWindow - 1), 'brightCyan')
-						},
-						// Количество рабочих дней
-						{
-							key:   decorationText(`${lang.workdays}:`, 'brightYellow'),
-							value: decorationText(truncatePath(getWorkDays(jsonPars[typeMenu].workdays) + "", halfWindow - 1), 'brightCyan')
-						},
-						// Меню
-						{
-							key:   decorationText(`${lang.selected_menu_type}:`, 'brightYellow'),
-							value: decorationText(truncatePath(jsonPars[typeMenu]["name"], halfWindow - 1), 'brightCyan')
-						},
-						// Дата
-						{
-							key:   decorationText(`${lang.selected_date}:`, 'brightYellow'),
-							value: decorationText(truncatePath(date.toLocaleDateString(), halfWindow - 1), 'brightCyan')
-						},
-						// Директория
-						{
-							key:   decorationText(`${lang.selected_directory}:`, 'brightYellow'),
-							value: decorationText(truncatePath(dir, halfWindow - 1), 'brightCyan')
-						}
-					]));
+					console.log(
+						// Выравнивание объекта строки по центру
+						alignToCenter(
+							// Массив обектов (строк) {key: '', value: ''}
+							// key   -> Левая сторона
+							// value -> Правая сторона
+							[
+								// Школа
+								{
+									key:   decorationText(`${lang.produser}:`, 'brightYellow'),
+									value: decorationText(truncatePath(produser, halfWindow - 1), 'brightCyan')
+								},
+								// Комбинат
+								{
+									key:   decorationText(`${lang.author}:`, 'brightYellow'),
+									value: decorationText(truncatePath(author, halfWindow - 1), 'brightCyan')
+								},
+								// Количество рабочих дней
+								{
+									key:   decorationText(`${lang.workdays}:`, 'brightYellow'),
+									value: decorationText(truncatePath(getWorkDays(jsonPars[typeMenu].workdays) + "", halfWindow - 1), 'brightCyan')
+								},
+								// Меню
+								{
+									key:   decorationText(`${lang.selected_menu_type}:`, 'brightYellow'),
+									value: decorationText(truncatePath(jsonPars[typeMenu]["name"], halfWindow - 1), 'brightCyan')
+								},
+								// Дата
+								{
+									key:   decorationText(`${lang.selected_date}:`, 'brightYellow'),
+									value: decorationText(truncatePath(date.toLocaleDateString(), halfWindow - 1), 'brightCyan')
+								},
+								// Директория
+								{
+									key:   decorationText(`${lang.selected_directory}:`, 'brightYellow'),
+									value: decorationText(truncatePath(dir, 35), 'brightCyan')
+								}
+							]
+						)
+					);
 					console.log("");
 					const resize_dir = join(dir, `opimization`),
 						pdf_dir = join(dir, `pdf`);
@@ -669,28 +685,29 @@ const pad = 10,
 										}
 										barPdf.terminal.cursor(true);
 										barPdf.stop();
-										// Поднятся на две строки и очистить
+										// Очистить две строки
 										clearLine();
 										process.stdout.moveCursor(0, -1);
 										clearLine();
 										process.stdout.moveCursor(0, -1);
-										// console.log("");
 										// Генерация PDF файлов
 										pdfGenerator(pdf_dir, resize_dir).then((str) => {
-											// Поднятся на две + две строки и очистить
-											clearLine();
-											process.stdout.moveCursor(0, -1);
-											clearLine();
-											process.stdout.moveCursor(0, -1);
-											clearLine();
-											process.stdout.moveCursor(0, -1);
-											clearLine();
-											process.stdout.moveCursor(0, -1);
 											endTime = new Date().getTime();
 											let time = endTime - startTime;
 											time = parseFloat(time / 1000).toFixed(2);
 											closePrg(resize_dir);
+											// Очистить четыре строки
+											clearLine();
+											process.stdout.moveCursor(0, -1);
+											clearLine();
+											process.stdout.moveCursor(0, -1);
+											clearLine();
+											process.stdout.moveCursor(0, -1);
+											clearLine();
+											process.stdout.moveCursor(0, -1);
+											// Пустая строка
 											console.log("\n");
+											// Затраченное время
 											console.log(
 												alignToCenter([
 													{
@@ -699,7 +716,9 @@ const pad = 10,
 													}
 												])
 											);
+											// Пустая строка
 											console.log("");
+											// Закрытие программы
 											resolve(alignToCenter([
 												{
 													key: decorationText(lang.closing_the_program + "... ", 'brightYellow'),
@@ -742,11 +761,19 @@ const pad = 10,
 					});
 				} else {
 					closePrg();
+					// Завершено пользователем
 					resolve(
 						alignToCenter([
 							{
 								key: decorationText(lang.completed_by_user + " ", 'brightYellow'),
 								value: ' ',
+							}
+						]) + "\n" +
+						// Закрытие программы
+						alignToCenter([
+							{
+								key: decorationText(lang.closing_the_program + "... ", 'brightYellow'),
+								value: ``,
 							}
 						])
 					);
@@ -793,16 +820,11 @@ process.stdin.resume();
 process.stdin.setRawMode(true);
 process.stdin.setEncoding('utf8');
 // Старт
-start().then(async data => {
+start().then(data => {
 	console.log(data);
 	cursor(true);
 	// Закрытие консоли
-	runing
-	// Если запущено через programm.exe
-	// Если ошибка в closeDelay - оставляем на всякий случай.
-	? closeDelay(pauseDelay - pauseError).then(() => fnClose(true)).catch(fnClose)
-	// Закрываем
-	: fnClose(true);
+	closeDelay(pauseDelay - pauseError).then(() => fnClose(true)).catch(fnClose);
 }).catch(error => {
 	cursor(true);
 	// Выводим ошибку
