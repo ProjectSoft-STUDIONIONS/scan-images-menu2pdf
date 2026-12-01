@@ -55,7 +55,13 @@ const compileFiles = () => {
 					const folderPath = path.dirname(rel); // '/home/user/project/src'
 					const folderName = path.basename(folderPath); // 'src'
 					// Проверка settings.ini
-					if(base !== "settings.ini" && folderName !== "windows"){
+					if(
+						base !== "settings.ini" && 
+						folderName !== "windows" && 
+						base !== "innosetup" && 
+						base !== "innosetup.cmd" && 
+						base !== "innosetup.ps1"
+					) {
 						entries.push(`Source: "..\\${rel}"; DestDir: "${dest}"; Flags: ignoreversion`);
 					}
 				}

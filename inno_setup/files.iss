@@ -1,7 +1,4 @@
 ; Автогенерация files.iss — не редактировать вручную
-Source: "..\node_modules\.bin\innosetup"; DestDir: "{app}\node_modules\.bin"; Flags: ignoreversion
-Source: "..\node_modules\.bin\innosetup.cmd"; DestDir: "{app}\node_modules\.bin"; Flags: ignoreversion
-Source: "..\node_modules\.bin\innosetup.ps1"; DestDir: "{app}\node_modules\.bin"; Flags: ignoreversion
 Source: "..\node_modules\.bin\mime"; DestDir: "{app}\node_modules\.bin"; Flags: ignoreversion
 Source: "..\node_modules\.bin\mime.cmd"; DestDir: "{app}\node_modules\.bin"; Flags: ignoreversion
 Source: "..\node_modules\.bin\mime.ps1"; DestDir: "{app}\node_modules\.bin"; Flags: ignoreversion
