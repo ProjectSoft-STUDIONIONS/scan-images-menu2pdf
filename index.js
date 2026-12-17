@@ -70,8 +70,8 @@ const ttl = process.title,
 	rotate = 90,
 	scale = .5,
 	// Символы прогрессбара
-	barCompleteChar   = '■', // Индикатор завершения
-	barIncompleteChar = '—', // Индикатор незавершенности
+	barCompleteChar   = '█', //'■', // Индикатор завершения
+	barIncompleteChar = '—', //'▒', // Индикатор незавершенности
 	// 1.2.3
 	version_app = config.version.slice(0, 5);
 // console.log(process.stdout.columns);
