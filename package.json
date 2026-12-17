@@ -32,8 +32,10 @@
   "soundEnable": "true",
   "dependencies": {
     "cli-progress": "^3.12.0",
+    "innosetup": "github:ProjectSoft-STUDIONIONS/innosetup-compiller",
     "pdf-lib": "^1.17.1",
     "resize-optimize-images": "^1.1.2",
-    "innosetup": "github:ProjectSoft-STUDIONIONS/innosetup-compiller"
-  }
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {}
 }
