@@ -576,7 +576,6 @@ const pad = 10,
 					process.stdout.moveCursor(0, -1);
 					// Очистка строки
 					clearLine();
-					console.log(sharp);
 					// Информация
 					console.log(
 						// Выравнивание строки по центру
