@@ -18,14 +18,10 @@ type
         Calendar1        : TCalendar;
         MonthBox         : TComboBox;
         YearBox          : TComboBox;
-        ImageList1       : TImageList;
         DateLabel        : TLabel;
         DirectoryLabel   : TLabel;
         MenuLabel        : TLabel;
-        GroupBox1        : TGroupBox;
         TypeMenuBox      : TComboBox;
-        DialogButton     : TButton;
-        StartButton      : TButton;
         Panel1           : TPanel;
         Panel2           : TPanel;
         Panel3           : TPanel;
@@ -38,6 +34,12 @@ type
     ProduserLabel: TLabel;
     AuthorLabel: TLabel;
     AuthorEdit: TEdit;
+    Label4: TLabel;
+    DialogButton: TBitBtn;
+    StartButton: TBitBtn;
+    Panel5: TPanel;
+    Panel6: TPanel;
+    CancelButton: TBitBtn;
         procedure FormCreate(Sender: TObject);
         procedure CalendarChange(Sender: TObject);
         procedure DialogButtonClick(Sender: TObject);
@@ -48,11 +50,11 @@ type
         procedure CheckBoxClick(Sender: TObject);
         procedure PanelMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
         procedure PanelMouseWheel(Sender: TObject; Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
-        procedure LabelMouseMove(Sender: TObject; Shift: TShiftState; X,
-      Y: Integer);
+        procedure LabelMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
         procedure TypeMenuChange(Sender: TObject);
     procedure ProduserEditChange(Sender: TObject);
     procedure AuthorEditChange(Sender: TObject);
+    procedure CancelButtonClick(Sender: TObject);
     private
         { Private declarations }
         // Lang
@@ -78,8 +80,9 @@ type
         FileJSON         : string;
         ProduserStr      : string;
         ProduserHintStr  : string;
-        AuthorStr      : string;
-        AuthorHintStr  : string;
+        AuthorStr        : string;
+        AuthorHintStr    : string;
+        CancelBtnCaption : string;
         procedure LoadProject;
         procedure WMGetMinMaxInfo (var Msg:TWMGetMinMaxInfo); message WM_GETMINMAXINFO;
     public
@@ -119,10 +122,10 @@ begin
                            if System.SysUtils.DirectoryExists(DirName) then
                               SendMessage(hwnd, BFFM_ENABLEOK, 0, 1) //enable the ok button
                            else
-                              SendMessage(hwnd, BFFM_ENABLEOK, 0, 0);
+                              SendMessage(hwnd, BFFM_ENABLEOK, 0, 0); //disable the ok button
                          end
                          else
-                           SendMessage(hwnd, BFFM_ENABLEOK, 0, 0);
+                           SendMessage(hwnd, BFFM_ENABLEOK, 0, 0); //disable the ok button
                       end;
   end;
 
@@ -243,6 +246,7 @@ begin
     ProduserHintStr       := ini.ReadString('Lang', 'ProduserHintStr',        'Введите название (имя) школы');
     AuthorStr             := ini.ReadString('Lang', 'AuthorStr',              'Комбинат');
     AuthorHintStr         := ini.ReadString('Lang', 'AuthorHintStr',          'Введите название комбината питания');
+    CancelBtnCaption      := ini.ReadString('Lang', 'CancelBtnCaption',       'Отмена');
 	  // Пишем назад прочтённые данные
     ini.WriteString('Lang', 'StrSelectDir',          StrSelectDir);
     ini.WriteString('Lang', 'StrError',              StrError);
@@ -267,6 +271,7 @@ begin
     ini.WriteString('Lang', 'ProduserHintStr',       ProduserHintStr);
     ini.WriteString('Lang', 'AuthorStr',             AuthorStr);
     ini.WriteString('Lang', 'AuthorHintStr',         AuthorHintStr);
+    ini.WriteString('Lang', 'CancelBtnCaption',      CancelBtnCaption);
     ini.Free;
 
     typemenu   := -1;
@@ -285,8 +290,8 @@ begin
         ini.WriteString('Directory', 'SelectDir', directory);
     end;
     // Локаль
-	// Устанавливаем локальные значения в контроллах программы
-    GroupBox1.Caption           := GroupBox1Str + ' (' + lang + ')';
+	  // Устанавливаем локальные значения в контроллах программы
+    // GroupBox1.Caption           := GroupBox1Str + ' (' + lang + ')';
     Label1.Caption              := Label1Str;
     Label2.Caption              := Label2Str;
     Label3.Caption              := Label3Str;
@@ -308,6 +313,7 @@ begin
     AuthorLabel.Caption         := AuthorStr;
     AuthorLabel.Hint            := AuthorStr;
     AuthorEdit.Hint             := AuthorHintStr;
+    CancelButton.Caption        := CancelBtnCaption;
     // End Локаль
 end;
 
@@ -376,6 +382,11 @@ begin
     DateLabel.Caption := data;
     DateLabel.Hint    := data;
     intData           := DateTimeToUnix(Calendar1.CalendarDate);
+end;
+
+procedure TForm1.CancelButtonClick(Sender: TObject);
+begin
+  Form1.ModalResult := mrCancel;
 end;
 
 procedure TForm1.TypeMenuChange(Sender: TObject);

@@ -45,7 +45,7 @@ const ttl = process.title,
 	cliProgress = require('cli-progress'),
 	{ spawn, exec } = require('child_process'),
 	{ PDFDocument } =  require('pdf-lib'),
-	Jimp = require('jimp'),
+	sharp = require('sharp'),
 	dialogs =  require('./modules/dialogs/dialogs.js'),
 	halfWindow = Math.max(10, Math.floor((process.stdout.columns || 100) / 2)),
 	utils = require('./modules/utils'),
@@ -67,7 +67,7 @@ const ttl = process.title,
 	 */
 	wPortrait = 1240,
 	wLandscape = 1754,
-	rotate = 90,
+	rotate = -90,
 	scale = .5,
 	// Символы прогрессбара
 	barCompleteChar   = '■', //'█', // Индикатор завершения
@@ -263,32 +263,48 @@ const pad = 10,
 			resolve(files);
 		})
 	},
-	resize = function(input, output) {
-		return new Promise((resolve, reject) => {
-			// Здесь всё очень просто. Определение идёт от ширины и высоты нужного документа.
+	resize = async (input, output) => {
+		try {
 			const typeImage = sizeW > sizeH ? 'landscape' : 'portrait';
 			const A4 = { w: 210, h: 297 };
 			const targetIsPortrait = (typeImage === 'portrait');
-			Jimp.read(input).then(image => {
-				// Поворот нужен, если ориентация скана не совпала с целевой
-				if ((image.bitmap.width > image.bitmap.height) === targetIsPortrait) {
-					//console.log(typeImage, targetIsPortrait, image.bitmap.width, image.bitmap.height);
-					image.rotate(rotate);
-				}
-				const iw = image.bitmap.width;
-				const ih = image.bitmap.height;
-				const pageW = targetIsPortrait ? 1240 : 1754;
-				const pageH = targetIsPortrait ? Math.round(pageW / A4.w * A4.h) : Math.round(pageW / A4.h * A4.w);
-				const newW = Math.round(iw * Math.min(pageW / iw, pageH / ih));
-				const newH = Math.round(ih * Math.min(pageW / iw, pageH / ih));
-				return image.resize(newW, newH).quality(80).writeAsync(output);
-			}).then(() => {
-				resolve();
-			}).catch(err => {
-				console.log(err);
-				reject(err);
-			});
-		});
+
+			// Нормализация: EXIF запечён в пиксели, тег Orientation удалён
+			const buffer = await sharp(input).rotate().toBuffer();
+			const meta = await sharp(buffer).metadata();
+
+			const needRotate = (meta.width > meta.height) === targetIsPortrait;
+
+			// Реальные размеры ПОСЛЕ доворота (при повороте на 90/270 они меняются местами)
+			const iw = needRotate ? meta.height : meta.width;
+			const ih = needRotate ? meta.width : meta.height;
+
+			const pageW = targetIsPortrait ? 1240 : 1754;
+			const pageH = targetIsPortrait
+				? Math.round(pageW / A4.w * A4.h)
+				: Math.round(pageW / A4.h * A4.w);
+
+			const scale = Math.min(pageW / iw, pageH / ih);
+
+			let pipeline = sharp(buffer);
+			if (needRotate) {
+				pipeline = pipeline.rotate(rotate);
+			}
+
+			const outBuffer = await pipeline
+				.resize({ width: Math.round(iw * scale), withoutEnlargement: true })
+				.jpeg({ quality: 80, mozjpeg: true })
+				.toBuffer();
+
+			fs.writeFileSync(output, outBuffer);
+		} catch (e) {
+			if ( barPdf ) {
+				barPdf.terminal.cursor(true);
+				barPdf.stop();
+			}
+			console.log(e);
+			throw e;
+		}
 	},
 	pdfGenerator = (outDir, imgs) => {
 		return new Promise(async (resolve, reject) => {

@@ -82,7 +82,7 @@ begin
                 jsn := jo.ToJSON();
                 jo.Free;
                 writeLn(jsn);
-                //MessageBox(Form1.Handle, PChar(jsn), PChar('Dialog'), MB_OK);
+                // MessageBox(Form1.Handle, PChar(jsn), PChar('Dialog'), MB_OK);
               end
               else
               begin
@@ -103,7 +103,7 @@ begin
     end
     else
     begin
-      writeLn('{"message": "Launched without parameters", "error": 1}');
+      writeLn('{"message": "Launching the program without arguments", "error": 1}');
     end;
   finally
     EnableWindow(Handle, True);
