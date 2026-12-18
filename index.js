@@ -840,7 +840,9 @@ start().then(data => {
 	console.log(data);
 	cursor(true);
 	// Закрытие консоли
-	closeDelay(pauseDelay - pauseError).then(() => fnClose(true)).catch(fnClose);
+	closeDelay(pauseDelay - pauseError)
+		.then((d) => fnClose(true))
+		.catch((e) => fnClose(false));
 }).catch(error => {
 	cursor(true);
 	// Выводим ошибку
