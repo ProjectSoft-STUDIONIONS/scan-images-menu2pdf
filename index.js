@@ -848,4 +848,8 @@ start().then(data => {
 	// Выводим ошибку
 	// Окно не закрываем
 	console.log(error);
+	// Закрытие консоли
+	closeDelay(pauseDelay - pauseError)
+		.then((d) => fnClose(true))
+		.catch((e) => fnClose(false));
 });
