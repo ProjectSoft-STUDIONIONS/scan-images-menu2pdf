@@ -1,6 +1,6 @@
 {
   "name": "scan-images-menu2pdf",
-  "version": "2.9.6.0",
+  "version": "2.9.7.0",
   "nodejsVersion": "26.15.1",
   "description": "Конвертирование отсканированных изображений меню в PDF файлы",
   "product": "programm",
@@ -9,7 +9,7 @@
     "app": "start /d bin scanmenu2pdf.exe",
     "build": "node build.js",
     "compile": "node compile.js",
-    "runtest": "node index.js"
+    "test": "node index.js"
   },
   "files": [
     "app/**/*",

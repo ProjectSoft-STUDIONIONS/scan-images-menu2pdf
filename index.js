@@ -576,7 +576,6 @@ const pad = 10,
 					process.stdout.moveCursor(0, -1);
 					// Очистка строки
 					clearLine();
-					console.log(sharp);
 					// Информация
 					console.log(
 						// Выравнивание строки по центру
@@ -849,4 +848,8 @@ start().then(data => {
 	// Выводим ошибку
 	// Окно не закрываем
 	console.log(error);
+	// Закрытие консоли
+	closeDelay(pauseDelay - pauseError)
+		.then((d) => fnClose(true))
+		.catch((e) => fnClose(false));
 });
