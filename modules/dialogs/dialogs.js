@@ -10,10 +10,10 @@ const dialogs = (fileJsonMenu, versionApp = '2.9.3') => {
 			args = ['--typemenu', fileJsonMenu,
 					'/version', versionApp];
 			// Тест
-			cmd = 'python';
-			args = [path.join(root, 'linux', 'dialogs.py'),
-					'--typemenu', fileJsonMenu,
-					'--version', versionApp];
+			// cmd = 'python';
+			// args = [path.join(root, 'linux', 'dialogs.py'),
+			// 		'--typemenu', fileJsonMenu,
+			// 		'--version', versionApp];
 		} else {
 			// Linux: запускаем интерпретатор с текстом скрипта
 			cmd = 'python3';
